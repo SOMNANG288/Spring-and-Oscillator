@@ -1,0 +1,84 @@
+<!doctype html><html lang="km"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ប៉ោលរ៉ឺស័រដេក</title>
+<meta name="claude:search" content="Interactive horizontal spring–mass simulation in Khmer. Drag the block, release it, and watch position, elastic potential energy, kinetic energy and their constant sum.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#fff;--fg:#1f2937;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111827;--fg:#e5e7eb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111827;--fg:#e5e7eb;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font-family:'Noto Sans Khmer',sans-serif;text-align:center}
+main{max-width:720px;margin:auto}h1{font-size:1.2rem}
+canvas{width:100%;display:block}#s{touch-action:none;cursor:grab}
+i,.m{font-family:'Cambria Math',Cambria,serif}
+.r{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:8px 0}
+button{font:inherit;padding:6px 16px}
+.w{position:relative}.l{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font-size:clamp(9px,2.3vw,16px)}
+mjx-container{margin:0!important}#eq{min-height:4.5em}
+html,body{height:100%;overflow:hidden}body{padding:0}
+main{position:absolute;left:50%;top:50%;width:1280px;height:720px;max-width:none;margin:-360px 0 0 -640px;display:grid;grid-template-columns:620px 620px;gap:0 24px;align-content:center;justify-content:center}
+main>h1{grid-column:1/-1;margin:0 0 16px;font-size:28px}
+.col{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.l{font-size:16px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script></head><body><main>
+<h1>ប៉ោលរ៉ឺស័រដេក៖ <span data-t="E=U_s+K"></span></h1>
+<div class="col"><p>អូសអង្គធាតុ <span data-t="S"></span> រួចលែង</p>
+<div class="w"><canvas id="s" width="720" height="190"></canvas></div>
+<div id="eq"></div>
+<div class="r">
+<label><span id="mv"></span> <input type="range" id="m" min="0.2" max="2" step="0.1" value="0.5"></label>
+<label><span id="kv"></span> <input type="range" id="k" min="5" max="50" step="1" value="20"></label>
+<button id="p">ផ្អាក</button></div>
+</div><div class="col"><div class="w"><canvas id="e" width="720" height="200"></canvas></div>
+<div class="w"><canvas id="g" width="720" height="320"></canvas></div>
+</div></main><script>
+function fit(){document.querySelector('main').style.transform='scale('+Math.min(innerWidth/1300,innerHeight/730)+')'}
+addEventListener('resize',fit);fit();
+</script>
+<script>
+const $=id=>document.getElementById(id),S=$('s'),a=S.getContext('2d'),b=$('e').getContext('2d'),c=$('g').getContext('2d');
+let m=.5,k=20,A=.1,phi=-Math.PI/2,t=0,drag=false,run=true,x=-.1,last;
+const O=390,P=1800,B='#2563eb',R='#dc2626',G='#16a34a';
+const old=new Map();
+function tex(el,s){if(old.get(el)===s||!window.MathJax||!MathJax.tex2svg)return;old.set(el,s);el.replaceChildren(MathJax.tex2svg(s,{display:false}))}
+const labs={};
+function lab(cv,key,s,X,Y,col){const id=cv+key;let el=labs[id];if(!el){el=labs[id]=document.createElement('span');el.className='l';$(cv).parentNode.appendChild(el)}
+el.style.left=X/7.2+'%';el.style.top=Y/$(cv).height*100+'%';el.style.color=col||'';el.style.display=s?'':'none';if(s)tex(el,s)}
+const fg=()=>getComputedStyle(document.body).color;
+function line(g,p,col,w=2){g.strokeStyle=col;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}
+function txt(g,s,X,Y,col,f='18px Cambria,serif'){g.fillStyle=col||fg();g.font=f;g.textAlign='center';g.fillText(s,X,Y)}
+function draw(){
+ const w=Math.sqrt(k/m),T=2*Math.PI/w,v=drag?0:A*w*Math.cos(w*t+phi),U=.5*k*x*x,K=.5*m*v*v,E=drag?U:.5*k*A*A,X=O+P*x;
+ [a,b,c].forEach(g=>g.clearRect(0,0,720,320));
+ [-A,0,A].forEach((q,i)=>{const px=O+P*q;a.setLineDash([7,5]);line(a,[[px,20],[px,145]],B);a.setLineDash([]);a.fillStyle=R;a.beginPath();a.arc(px,148,6,0,7);a.fill();lab('s','x'+i,i==1?'O':A>.02?['-x_m','','+x_m'][i]:'',px,174)});
+ line(a,[[50,85],[700,85]],'#64748b',5);a.fillStyle='#64748b';a.fillRect(28,40,22,90);
+ const end=X-35,p=[[50,85],[62,85]];for(let j=0;j<32;j++)p.push([62+j*(end-74)/31,j%2?58:112]);p.push([end-8,85],[end,85]);line(a,p,'#3b6ea5',3);
+ a.fillStyle='#cbd5e1';a.fillRect(X-35,52,70,66);a.strokeStyle='#334155';a.strokeRect(X-35,52,70,66);lab('s','S','S',X,85,'#111827');
+ [[U,B,'U_s=\\frac12kx^2'],[K,R,'K=\\frac12mv^2'],[E,G,'E=U_s+K']].forEach(([q,col,n],i)=>{const cx=180+i*180,h=E?q/E*130:0;b.fillStyle=col;b.fillRect(cx-35,165-h,70,h);lab('e','v'+i,q.toFixed(3)+'\\,\\mathrm{J}',cx,152-h,col);lab('e','n'+i,n,cx,185,col)});
+ const Y=q=>160-900*q,TX=u=>90+u/(2*T)*580;
+ for(let q=-14;q<=14;q+=7){line(c,[[90,Y(q/100)],[670,Y(q/100)]],'#9ca3af55',1);lab('g','y'+q,String(q),62,Y(q/100))}
+ if(A>.005){c.setLineDash([6,5]);[A,-A].forEach(q=>line(c,[[90,Y(q)],[670,Y(q)]],R,1.5));c.setLineDash([])}
+ ['\\frac{T}{2}','T','\\frac{3T}{2}','2T'].forEach((n,i)=>{const X=TX((i+1)*T/2);line(c,[[X,34],[X,286]],'#9ca3af55',1);lab('g','t'+i,n,X,304)});
+ line(c,[[90,300],[90,14]],fg(),2);line(c,[[84,25],[90,14],[96,25]],fg(),2);
+ line(c,[[90,160],[695,160]],fg(),2);line(c,[[684,154],[695,160],[684,166]],fg(),2);
+ lab('g','ax','x\\,(\\mathrm{cm})',135,16);lab('g','at','t',708,160);
+ lab('g','p','+x_m',702,A>.02?Y(A):-99,R);lab('g','n','-x_m',702,Y(-A),R);if(A<=.02){lab('g','p','',0,0);lab('g','n','',0,0)}
+ const pts=[];for(let i=0;i<=200;i++){const u=i/200*2*T;pts.push([TX(u),Y(A*Math.sin(w*u+phi))])}line(c,pts,'#7c3aed',3);
+ const cx=TX(t%(2*T));c.setLineDash([3,3]);line(c,[[cx,160],[cx,Y(x)],[90,Y(x)]],'#7c3aed',1.5);c.setLineDash([]);
+ c.fillStyle=R;c.beginPath();c.arc(cx,Y(x),7,0,7);c.fill();
+ const sg=phi<0?'-':'+';
+ tex($('eq'),`\\begin{gathered}x(t)=x_m\\sin\\left(\\omega t${sg}\\frac{\\pi}{2}\\right),\\quad x_m=${(A*100).toFixed(1)}\\,\\mathrm{cm}\\\\ x=${(x*100).toFixed(1)}\\,\\mathrm{cm},\\quad v=${v.toFixed(2)}\\,\\mathrm{m/s},\\quad T=${T.toFixed(2)}\\,\\mathrm{s}\\end{gathered}`);
+ tex($('mv'),`m=${m}\\,\\mathrm{kg}`);tex($('kv'),`k=${k}\\,\\mathrm{N/m}`);
+ document.querySelectorAll('[data-t]').forEach(e=>tex(e,e.dataset.t));
+}
+function set(e){const r=S.getBoundingClientRect();x=Math.max(-.14,Math.min(.14,((e.clientX-r.left)*720/r.width-O)/P));A=Math.abs(x);phi=x<0?-Math.PI/2:Math.PI/2;t=0}
+S.onpointerdown=e=>{drag=true;S.setPointerCapture(e.pointerId);set(e)};
+S.onpointermove=e=>{if(drag)set(e)};
+S.onpointerup=S.onpointercancel=()=>{drag=false;run=true;$('p').textContent='ផ្អាក'};
+for(const id of['m','k'])$(id).oninput=e=>{id=='m'?m=+e.target.value:k=+e.target.value;t=0;x=A*Math.sin(phi)};
+$('p').onclick=()=>{run=!run;$('p').textContent=run?'ផ្អាក':'បន្ត'};
+function f(n){const dt=Math.min((n-(last||n))/1000,.05);last=n;if(run&&!drag){t+=dt;x=A*Math.sin(Math.sqrt(k/m)*t+phi)}draw();requestAnimationFrame(f)}
+requestAnimationFrame(f);
+</script></body></html>
